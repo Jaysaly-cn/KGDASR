@@ -1,58 +1,104 @@
-# KG-DASR | AAAI 2027
+<h1 align="center">KG-DASR</h1>
 
-Kaijie Yu, Mengting Bian, Huijia Kang, Hongwei Yao, Jiajun Bu, and Xiaoxu Cai.
-**KG-DASR: Knowledge-Guided Differentiable Auditable State Rollout for Partially Observed Systems**. AAAI-27.
+<p align="center">
+  <strong>Knowledge-Guided Differentiable Auditable State Rollout for Partially Observed Systems</strong><br>
+  AAAI 2027 &nbsp; &middot; &nbsp; Kaijie Yu, Mengting Bian, Huijia Kang, Hongwei Yao, Jiajun Bu, Xiaoxu Cai
+</p>
 
-KG-DASR models a system through named states that evolve over time. In the
-crop example, daily weather drives canopy growth, biomass accumulation,
-nitrogen cycling and soil water. A separate sequence model reads the frozen
-trajectory and corrects the final estimate without changing those states.
+<p align="center">
+  <a href="paper/KG-DASR-AAAI27.pdf"><b>Paper (PDF)</b></a> &nbsp; / &nbsp;
+  <a href="paper/README.md">Four figures</a> &nbsp; / &nbsp;
+  <a href="#try-a-drier-season">CPU demo</a> &nbsp; / &nbsp;
+  <a href="MODEL.md">Model guide</a> &nbsp; / &nbsp;
+  <a href="REPRODUCIBILITY.md">Evaluation</a> &nbsp; / &nbsp;
+  <a href="#citation">Cite</a>
+</p>
 
-| Goal | Start here | Requirements |
-| --- | --- | --- |
-| Trace a rainfall perturbation | `python -m kgdasr.demo` | PyTorch, CPU |
-| Recompute published summary statistics | `python report.py` | Python only |
-| Estimate intervals on your predictions | [Paired bootstrap](REPRODUCIBILITY.md) | NumPy |
+![From daily weather through three stages of plant growth to a structured yield estimate and a correction](assets/season.svg)
 
-## Run a synthetic season
+**When the rain comes back, does the soil recover right away?** A final yield
+estimate alone cannot tell you. KG-DASR lets you follow the states that lead
+to it. In our crop study, those states are leaf area index, biomass, mineral
+nitrogen and soil water. A separate readout corrects the final estimate
+without changing the history.
 
-From the repository root in an environment with PyTorch 2 or later:
+## Try a drier season
+
+Run from the repository root with PyTorch 2 or later. No GPU, data download
+or checkpoint is needed.
 
 ```bash
 python -m kgdasr.demo --csv traces.csv
-python -m kgdasr.demo --readout lstm --stride 1
+```
+
+![Simulated volumetric soil water: rain returns on day 105, with the low point at day 108](assets/rainfall.svg)
+
+The two corn runs share the same weather except for **75% less rain on days
+45–104**. Rain returns to baseline on day 105. Soil water in the drier run
+reaches its minimum of **0.236 on day 108**, then begins to recover.
+This is a synthetic example with untrained parameters and a three-day solver
+step. The timing illustrates what you can inspect, not a measured field delay.
+
+Try `python -m kgdasr.demo --stride 1 --csv daily.csv` to see how the solver
+step affects the trace. Compare `soil_water`, `raw_water` and `coupled_water`
+for the same crop and day. Both CSV files also contain soybean runs.
+
+<details>
+<summary>Install the package, swap the readout or run the tests</summary>
+
+```bash
+python -m pip install .
+python -m kgdasr.demo --readout lstm
 python -m unittest discover -s tests -v
 ```
 
-Alternatively, install the package with `python -m pip install .`. The demo
-requires no data download, checkpoint or GPU. It compares corn and soybean
-under two identical weather sequences except for a 75% rainfall reduction on
-days 45 through 104. In the CSV, compare `soil_water`, `raw_water` and
-`coupled_water` before and after the change. Use a new filename for each run.
+Use a new filename for each CSV export. The demo never overwrites a trace.
+See the [model guide](MODEL.md) for tensor shapes and example parameters.
 
-**The demo uses untrained parameters.** The [reference implementation](MODEL.md)
-exposes the coupling head, phase integration, a simplified differentiable
-rollout and both readouts. It illustrates the computation, not the paper's
-trained predictions. The results below come from a separate evaluation archive.
+</details>
+
+## Inside the model
+
+[![Figure 2: Daily forcing drives the state rollout. A separate readout corrects the structured endpoint.](assets/fig2.png)](paper/README.md#2-where-does-the-correction-enter)
+
+*Figure 2 from the [accepted manuscript](paper/KG-DASR-AAAI27.pdf).*
+Follow the blue path to see what changes during rollout. The readout on
+the right learns from frozen features.
+
+| Question | Code |
+| --- | --- |
+| How does yesterday's state change today's response? | [Coupling head](kgdasr/coupling.py) and [state update](kgdasr/rollout.py) |
+| When does a stressor matter? | [Four overlapping phases](kgdasr/windows.py) |
+| What changes after the rollout is frozen? | [Transformer and LSTM readouts](kgdasr/readout.py) |
+
+[Explore all four paper figures](paper/README.md) &middot; [Reference implementation and simplifications](MODEL.md)
 
 ## Reproduce the summary tables
 
-Run `python report.py` with Python 3.9 or later. No third-party dependencies, network access, GPU, or model weights are required.
+The following numbers come from the paper's five trained runs, **not** from
+the synthetic demo. Run `python report.py` with Python 3.9 or later and no
+third-party dependencies.
 
-| Five-seed result | Mean +/- sample SD |
+| Held-out county metric | Mean ± sample SD |
 | --- | ---: |
-| RMSE (bu/ac) | 11.59 +/- 0.26 |
-| MAE (bu/ac) | 8.31 +/- 0.30 |
-| R2 | 0.9694 +/- 0.0014 |
-| Relative readout correction | 7.12 +/- 0.32% |
+| RMSE (bu/ac) | 11.59 ± 0.26 |
+| MAE (bu/ac) | 8.31 ± 0.30 |
+| R² | 0.9694 ± 0.0014 |
+| Relative readout correction | 7.12 ± 0.32% |
 
-The report covers the county-disjoint benchmark (813 training, 145 validation, 240 test trajectories; 71 test counties). This is not the earlier AgriWorld development split.
+The county-disjoint benchmark contains 813 training, 145 validation and
+240 test trajectories, with 71 counties in the test split.
+
+<details>
+<summary>What's in the evaluation archive?</summary>
 
 - `data/scores.csv`: one record per method and training seed. The script calculates means, sample standard deviations, and comparator minus KG-DASR mean RMSE. Positive differences favor KG-DASR. RMSE and MAE are in bu/ac.
 - `data/readout.csv`: pooled per-seed correction statistics from the same five runs. Values are fractions; the report converts them to percent.
 - `data/intervals.csv`: archived paired 95% intervals. The first pair uses 10,000 seed/trajectory bootstrap draws with pooled squared errors. The adjusted pair uses 50,000 seed/county draws, averaging per-seed RMSE, with simultaneous adjustment over 69 contrasts in six families. The report checks point estimates and displays the saved intervals; it does not regenerate them from aggregate scores.
 
 This release supports verification of Table 1 and the readout rows of Table 2. It does not include training, model checkpoints, individual predictions, or the underlying observations.
+
+</details>
 
 ## Evaluate other predictions
 
@@ -77,4 +123,7 @@ and [hyperparameters](hyperparameters.json) for recorded model settings.
 
 Only the Python source files are released under the [MIT license](LICENSE).
 This license does not cover the tables, configuration files, documentation,
-paper, data or any unreleased software or model weights.
+paper, illustrations, data or any unreleased software or model weights.
+The [author's accepted manuscript](paper/KG-DASR-AAAI27.pdf) and Figures 1–4
+are credited to the AAAI-27 paper above. Copyright © 2027, Association for the
+Advancement of Artificial Intelligence. This is not the version of record.
