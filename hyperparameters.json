@@ -1,0 +1,194 @@
+{
+  "scope": "Archived settings for the county-disjoint benchmark. Not a complete search log.",
+  "rollout": {
+    "optimizer": "Adam",
+    "split_protocol": "three_way",
+    "split_mode": "spatial_county",
+    "split_seed": 42,
+    "test_ratio": 0.2,
+    "dev_val_ratio": 0.15,
+    "allowed_crops": "1,5",
+    "batch_train": 256,
+    "batch_val": 512,
+    "data_loader_workers": 0,
+    "pin_memory": true,
+    "ode_method": "euler",
+    "configured_ode_step_size": 1,
+    "audited_euler_step_days": 3,
+    "train_step_days": 3,
+    "allow_tf32": true,
+    "max_epochs": 250,
+    "val_every": 5,
+    "patience": 12,
+    "grad_clip": 1,
+    "lr_expert": 0.0003,
+    "lr_photo": 0.003,
+    "lr_coupling": 0.0005,
+    "lr_stomatal": 0.0005,
+    "lr_phenology": 0.0005,
+    "lr_yield": 0.01,
+    "weight_decay": 0.00001,
+    "phase_lai_only": 20,
+    "phase_anom_ramp": 30,
+    "freeze_soil_hydraulics": true,
+    "w_lai": 1.2,
+    "w_yield": 4,
+    "w_state": 0.5,
+    "w_prior": 0.03,
+    "w_canopy": 3,
+    "w_window_stress": 0.08,
+    "w_spatial_contrast": 0.4,
+    "w_spatial_group_bias": 0.15
+  },
+  "constrained_readouts": {
+    "shared": {
+      "epochs": 100,
+      "optimizer": "AdamW",
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001,
+      "scheduler": "CosineAnnealingLR(T_max=100)",
+      "gradient_clip": 1,
+      "loss": "SmoothL1 on standardized residual (beta=0.5) + 0.5 normalized yield MSE + 0.01 mean squared standardized predicted residual",
+      "d_model": 96,
+      "layers": 2,
+      "dropout": 0.2,
+      "stage_summaries": 4,
+      "crop_specific_heads": true
+    },
+    "Transformer": {
+      "heads": 4
+    },
+    "LSTM": {
+      "hidden": 96
+    }
+  },
+  "shared_neural_protocol": {
+    "sequence_shape": [
+      365,
+      7
+    ],
+    "static_features": 11,
+    "split_counts": {
+      "train": 813,
+      "validation": 145,
+      "test": 240
+    },
+    "batch_size": 256,
+    "epochs": 100,
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "weight_decay": 0.00001,
+    "scheduler": "CosineAnnealingLR(T_max=100)",
+    "loss": "MSE on training-normalized yield",
+    "selection": "lowest validation loss",
+    "seeds": [
+      42,
+      2027,
+      3407,
+      8811,
+      12345
+    ],
+    "lai_multitask_weight": 0.25,
+    "lai_scale": 10
+  },
+  "models": {
+    "LSTM": {"hidden": 64, "layers": 2, "dropout": 0.2},
+    "LSTM+LAI": {"hidden": 64, "layers": 2, "dropout": 0.2, "lai_head": true},
+    "Selective SSM": {"state_dim": 64, "hidden": 64, "dropout": 0.1},
+    "Transformer": {
+      "d_model": 64,
+      "heads": 4,
+      "layers": 2,
+      "ffn": 256,
+      "dropout": 0.2
+    },
+    "Transformer+LAI": {
+      "d_model": 64,
+      "heads": 4,
+      "layers": 2,
+      "ffn": 256,
+      "dropout": 0.2,
+      "lai_head": true
+    },
+    "TimeMixer": {
+      "d_model": 64,
+      "scales": [
+        1,
+        2,
+        4
+      ],
+      "trend_kernel": 7,
+      "dropout": 0.15
+    },
+    "TimeXer": {
+      "patch_length": 16,
+      "d_model": 64,
+      "heads": 4,
+      "layers": 2,
+      "dropout": 0.15
+    },
+    "UniTS": {
+      "patch_length": 16,
+      "d_model": 64,
+      "heads": 4,
+      "operators": 4,
+      "dropout": 0.15
+    },
+    "CropBench encoder": {
+      "d_model": 72,
+      "heads": 6,
+      "layers": 2,
+      "monthly_bins": 12,
+      "dropout": 0.15
+    },
+    "VITA": {
+      "d_model": 64,
+      "heads": 4,
+      "layers": 2,
+      "dropout": 0.15,
+      "pretraining_epochs": 50,
+      "mask_ratio": 0.35,
+      "kl_weight": 0.001
+    },
+    "PhenoYieldNet": {
+      "d_model": 64,
+      "gru_layers": 1,
+      "phenology_banks": 8,
+      "attention_heads": 4,
+      "dropout": 0.15
+    },
+    "LatentODE": {
+      "latent_dim": 8,
+      "hidden": 64,
+      "update_scale": 0.05,
+      "dropout": 0.1
+    },
+    "NeuralCDE": {
+      "latent_dim": 16,
+      "hidden": 64,
+      "update_scale": 0.05,
+      "dropout": 0.1
+    },
+    "S4M": {
+      "d_model": 48,
+      "prototypes": 12,
+      "block_mask_ratio": 0.1,
+      "dropout": 0.1
+    },
+    "Adapted Phy-SSM": {
+      "state_dim": 48,
+      "hidden": 64,
+      "dropout": 0.1,
+      "physics_regularization_weight": 0.05
+    }
+  },
+  "inference": {
+    "trajectory_draws": 10000,
+    "trajectory_rng_seed": 42,
+    "county_draws": 50000,
+    "county_rng_seed": 20261026,
+    "county_chunk": 500,
+    "families": 6,
+    "contrasts": 69
+  }
+}

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Aggregate independent training runs and display the archived paired intervals."""
 import csv
 from collections import defaultdict

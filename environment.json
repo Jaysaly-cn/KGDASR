@@ -1,0 +1,73 @@
+{
+  "generated_utc": "2026-07-27T06:00:26.653311+00:00",
+  "operating_system": "Linux",
+  "kernel_release": "5.15.0-176-generic",
+  "machine_architecture": "x86_64",
+  "python_version": "3.12.7",
+  "hardware": {
+    "cpu_model": "Intel(R) Xeon(R) CPU E5-2678 v3 @ 2.50GHz",
+    "logical_cpu_count": 48,
+    "system_ram_gib": 125.77
+  },
+  "packages": {
+    "torch": "2.12.0",
+    "torchdiffeq": "0.2.5",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.0",
+    "matplotlib": "3.10.9",
+    "transformers": null,
+    "huggingface-hub": "1.23.0"
+  },
+  "torch_environment": {
+    "available": true,
+    "version": "2.12.0+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "cudnn_version": 92000,
+    "tf32_matmul_enabled_before_training_setup": false,
+    "nvidia_driver_version": "580.126.09",
+    "gpu_count_visible": 6,
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 3090",
+        "memory_gib": 23.56,
+        "compute_capability": "8.6"
+      },
+      {
+        "index": 1,
+        "name": "NVIDIA GeForce RTX 3090",
+        "memory_gib": 23.56,
+        "compute_capability": "8.6"
+      },
+      {
+        "index": 2,
+        "name": "NVIDIA GeForce RTX 3090",
+        "memory_gib": 23.56,
+        "compute_capability": "8.6"
+      },
+      {
+        "index": 3,
+        "name": "NVIDIA GeForce RTX 3090",
+        "memory_gib": 23.56,
+        "compute_capability": "8.6"
+      },
+      {
+        "index": 4,
+        "name": "NVIDIA GeForce RTX 3090",
+        "memory_gib": 23.56,
+        "compute_capability": "8.6"
+      },
+      {
+        "index": 5,
+        "name": "NVIDIA GeForce RTX 3090",
+        "memory_gib": 23.56,
+        "compute_capability": "8.6"
+      }
+    ]
+  },
+  "one_gpu_per_run": true,
+  "training_tf32_allowed": true
+}
