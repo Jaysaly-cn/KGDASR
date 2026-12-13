@@ -3,6 +3,38 @@
 Kaijie Yu, Mengting Bian, Huijia Kang, Hongwei Yao, Jiajun Bu, and Xiaoxu Cai.
 **KG-DASR: Knowledge-Guided Differentiable Auditable State Rollout for Partially Observed Systems**. AAAI-27.
 
+KG-DASR models a system through named states that evolve over time. In the
+crop example, daily weather drives canopy growth, biomass accumulation,
+nitrogen cycling and soil water. A separate sequence model reads the frozen
+trajectory and corrects the final estimate without changing those states.
+
+| Goal | Start here | Requirements |
+| --- | --- | --- |
+| Trace a rainfall perturbation | `python -m kgdasr.demo` | PyTorch, CPU |
+| Recompute published summary statistics | `python report.py` | Python only |
+| Estimate intervals on your predictions | [Paired bootstrap](REPRODUCIBILITY.md) | NumPy |
+
+## Run a synthetic season
+
+From the repository root in an environment with PyTorch 2 or later:
+
+```bash
+python -m kgdasr.demo --csv traces.csv
+python -m kgdasr.demo --readout lstm --stride 1
+python -m unittest discover -s tests -v
+```
+
+Alternatively, install the package with `python -m pip install .`. The demo
+requires no data download, checkpoint or GPU. It compares corn and soybean
+under two identical weather sequences except for a 75% rainfall reduction on
+days 45 through 104. In the CSV, compare `soil_water`, `raw_water` and
+`coupled_water` before and after the change. Use a new filename for each run.
+
+**The demo uses untrained parameters.** The [reference implementation](MODEL.md)
+exposes the coupling head, phase integration, a simplified differentiable
+rollout and both readouts. It illustrates the computation, not the paper's
+trained predictions. The results below come from a separate evaluation archive.
+
 ## Reproduce the summary tables
 
 Run `python report.py` with Python 3.9 or later. No third-party dependencies, network access, GPU, or model weights are required.
@@ -30,8 +62,19 @@ specifies the input format, split, seeds and run counts. See [metrics](METRICS.m
 for the estimators, [environment](environment.json) for the training host
 and [hyperparameters](hyperparameters.json) for recorded model settings.
 
+## Citation
+
+```bibtex
+@inproceedings{yu2027kgdasr,
+  title = {{KG-DASR}: Knowledge-Guided Differentiable Auditable State Rollout for Partially Observed Systems},
+  author = {Yu, Kaijie and Bian, Mengting and Kang, Huijia and Yao, Hongwei and Bu, Jiajun and Cai, Xiaoxu},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year = {2027}
+}
+```
+
 ## License
 
-Only the Python scripts are released under the [MIT license](LICENSE).
+Only the Python source files are released under the [MIT license](LICENSE).
 This license does not cover the tables, configuration files, documentation,
 paper, data or any unreleased software or model weights.

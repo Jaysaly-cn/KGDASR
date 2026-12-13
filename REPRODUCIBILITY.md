@@ -9,8 +9,9 @@ For KG-DASR, expect RMSE 11.59 +/- 0.26 bu/ac and a mean relative correction
 of 7.12 +/- 0.32%. The script verifies each unrounded difference in mean RMSE
 against the interval archive. It cannot infer intervals from seed means.
 
-The release is for statistical verification. It does not reconstruct the
-training data, refit the models or publish sample-level predictions.
+The report is for statistical verification. The separate [reference model](MODEL.md)
+uses synthetic inputs and untrained parameters. Neither reconstructs the
+training data, refits the models or publishes sample-level predictions.
 [Environment](environment.json) records the original training host, not the
 requirements for running this report. [Hyperparameters](hyperparameters.json)
 records available settings, not all development trials. The standard baseline

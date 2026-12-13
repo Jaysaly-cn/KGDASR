@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kgdasr"
+version = "0.1.0"
+description = "KG-DASR: differentiable state rollout, phase diagnostics and frozen-feature readouts"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["torch>=2.0"]
+
+[project.urls]
+Repository = "https://github.com/Jaysaly-cn/KGDASR"
+
+[tool.setuptools]
+packages = ["kgdasr"]
+
