@@ -1,5 +1,7 @@
 # KG-DASR reference model
 
+![From daily weather through three stages of plant growth to a structured yield estimate and a correction](assets/season.svg)
+
 The public modules run independently of the original project. To inspect a
 single season, start with the structured endpoint and then add the readout:
 
