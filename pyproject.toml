@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "kgdasr"
 version = "0.1.0"
-description = "KG-DASR: differentiable state rollout, phase diagnostics and frozen-feature readouts"
+description = "KG-DASR evaluation tools and CPU demo for crop yield estimation"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = ["torch>=2.0"]

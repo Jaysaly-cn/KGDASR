@@ -41,7 +41,7 @@ def load(path):
 
 
 def trajectory_intervals(errors, reference, draws=10000):
-    """Table 1: sample seeds and trajectories independently, paired across models."""
+    """Sample seeds and trajectories independently, paired across models."""
     s, n = errors[reference].shape
     rng = np.random.default_rng(42)
     seeds = rng.integers(s, size=(draws, s))

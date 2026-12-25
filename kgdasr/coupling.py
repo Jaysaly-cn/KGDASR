@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""State-dependent corrections and bounded static gates (Fig. 3)."""
+"""State-dependent corrections and bounded static gates."""
 
 import torch
 import torch.nn as nn
